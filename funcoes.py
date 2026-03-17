@@ -16,7 +16,7 @@ clock = pygame.time.Clock()
 from assets import assets
 from classes import *
 
-
+velocidade = 5 #introdução de constante
 available_backgrounds = ['railway', 'street2','grass']
 available_cars = ['car_black', 'car_blue', 'car_brown', 'car_red']
 
@@ -47,6 +47,19 @@ def eh_perigoso(bg):
     """
 
     return bg in ['street', 'street2', 'railway']
+
+def verificar_colisoes(player, all_cars, all_trains):
+    for car in all_cars:
+        if player.rect.colliderect(car.hitbox):
+            car.kill()
+            return True
+
+    for train in all_trains:
+        if player.rect.colliderect(train.hitbox):
+            train.kill()
+            return True
+
+    return False
 
 def game():
     """
@@ -79,13 +92,13 @@ def game():
 
         if bg.tipo in ['street', 'street2']:
             car_image = random.choice(available_cars)
-            carro = Carro(bg.rect.y, 5, 1, assets[car_image])
+            carro = Veiculo(bg.rect.y, velocidade, 1, assets[car_image],60,30,60,70)
             all_sprites.add(carro)
             all_cars.add(carro)
         
         if bg.tipo in ['railway']:
             train_image = assets['train']
-            train = Train(bg.rect.y, 5, 1, train_image)
+            train = Veiculo(bg.rect.y, velocidade, 1, train_image,100,20,120,80)
             all_sprites.add(train)
             all_trains.add(train)
 
@@ -170,7 +183,7 @@ def game():
             for bg in backgrounds:
                 if bg.tipo in ['street', 'street2']:
                     car_image = random.choice(available_cars)
-                    carro = Carro(bg.rect.y, 5, 1, assets[car_image])
+                    carro = Veiculo(bg.rect.y, velocidade, 1, assets[car_image],60,30,60,70)
                     all_sprites.add(carro)
                     all_cars.add(carro)
         
@@ -189,7 +202,7 @@ def game():
             for bg in backgrounds:
                 if bg.tipo in ['railway']:
                     train_image = assets['train']
-                    train = Train(bg.rect.y, 5, 1, train_image)
+                    train = Veiculo(bg.rect.y, velocidade, 1, train_image,100,20,120,80)
                     all_sprites.add(train)
                     all_trains.add(train)
             novo_train = False
@@ -228,12 +241,12 @@ def game():
 
         if bg.tipo in ['street', 'street2']:
             car_image = random.choice(available_cars)
-            carro = Carro(bg.rect.y, 5, 1, assets[car_image])
+            carro = Veiculo(bg.rect.y, velocidade, 1, assets[car_image],60,30,60,70)
             all_sprites.add(carro)
             all_cars.add(carro)
 
         elif bg.tipo == 'railway':
-            train = Train(bg.rect.y, 5, 1, assets['train'])
+            train = Veiculo(bg.rect.y, velocidade, 1, assets['train'],100,20,120,80)
             all_sprites.add(train)
             all_trains.add(train)
         
@@ -243,40 +256,33 @@ def game():
 
         backgrounds.add(bg)
         
+        # update
         all_cars.update()
         all_trains.update()
         backgrounds.update()
         player.update()
 
-        # colisao com o carro
-        hits = []
-        for car in all_cars:
-            if player.rect.colliderect(car.hitbox):
-                hits.append(car)
-                car.kill()
+        # colisão (novo método)
+        
 
-        # colisao com o trem
-        hits2 = []
-        for train in all_trains:
-            if player.rect.colliderect(train.hitbox):
-                hits2.append(train)
-                train.kill()
-
-        # animacao para quando morre
-        if hits or hits2:
+            # animacao para quando morre
+        if verificar_colisoes(player, all_cars, all_trains):
             assets['car crash'].play()
             player.image = assets['player_dead']
+
             window.fill(GREEN2)
             backgrounds.draw(window)
             all_sprites.draw(window)
             pygame.display.update()
-            pygame.time.delay(1000)  # espera 1 segundo
-            
-                        # salva score ao morrer
+
+            pygame.time.delay(1000)
+
+            # salva score ao morrer
             with open("leaderboard.txt", "a") as f:
                 f.write(f"{player.pontos}\n")
-            
+
             return player.pontos
+        
         window.fill(GREEN2)
         backgrounds.draw(window)
         all_sprites.draw(window)
@@ -287,5 +293,5 @@ def game():
 
 
         pygame.display.update()
-    
+        
     return True

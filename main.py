@@ -38,6 +38,7 @@ for nome in ['railway', 'street', 'street2', 'grass']:
 
 assets['train'] = pygame.transform.scale(assets['train'], (TRAIN_WIDTH, TRAIN_HEIGHT)).convert_alpha()
 
+
 # Loop principal do jogo
 playing = True
 while playing:

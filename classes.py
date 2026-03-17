@@ -45,8 +45,7 @@ class Player(pygame.sprite.Sprite):
     def update(self):
         self.rect.y += 1
 
-class Carro(pygame.sprite.Sprite):
-
+class Veiculo(pygame.sprite.Sprite):  #Aproveitar Sobrescrita
     """
     Classe que representa um carro no jogo.
 
@@ -61,8 +60,7 @@ class Carro(pygame.sprite.Sprite):
         vel_y (int): velocidade vertical (pode ser usada para rolagem).
         pos (float): posição vertical usada para atualização suave.
     """
-
-    def __init__(self, y, vel_x, vel_y, image):
+    def __init__(self, y, vel_x, vel_y, image,hitbox_width,hitbox_height,imagem_width,imagem_height):
 
         """
         Inicializa um carro com imagem, posição e velocidade.
@@ -75,9 +73,9 @@ class Carro(pygame.sprite.Sprite):
         """
 
         super().__init__()
-        self.image = pygame.transform.scale(image, (CAR_WIDTH, CAR_HEIGHT))
+        self.image = pygame.transform.scale(image, (imagem_width, imagem_height))
         self.rect = self.image.get_rect()
-        self.hitbox = pygame.Rect(0, 0, CAR_HITBOX_WIDTH, CAR_HITBOX_HEIGHT)
+        self.hitbox = pygame.Rect(0, 0, hitbox_width, hitbox_height)
         self.rect.y = y
         self.vel_y = vel_y
         self.vel_x = vel_x
@@ -99,35 +97,6 @@ class Carro(pygame.sprite.Sprite):
         self.rect.y = self.pos
         self.hitbox.center = self.rect.center
 
-class Train(pygame.sprite.Sprite):
-    def __init__(self, y, vel_x, vel_y, image):
-
-        """
-    Classe que representa um trem no jogo.
-
-    O trem se move horizontalmente com velocidade definida
-    e possui uma hitbox específica para detectar colisões.
-    """
-        super().__init__()
-        self.image = pygame.transform.scale(image, (TRAIN_WIDTH, TRAIN_HEIGHT))
-        self.rect = self.image.get_rect()
-        self.hitbox = pygame.Rect(0, 0, TRAIN_HITBOX_WIDTH, TRAIN_HITBOX_HEIGHT)
-        self.rect.y = y
-        self.vel_y = vel_y
-        self.vel_x = vel_x
-        self.pos = y * 1.0
-        
-        if self.vel_x > 0:
-            self.rect.x = -self.rect.width  
-        else:
-            self.rect.x = WIDTH
-    
-    def update(self):
-        """Atualiza a posição do trem e da hitbox."""
-        self.rect.x += self.vel_x
-        self.pos += 1.5
-        self.rect.y = self.pos
-        self.hitbox.center = self.rect.center
 
 class Background(pygame.sprite.Sprite):
     """
